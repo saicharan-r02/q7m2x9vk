@@ -1,4 +1,3 @@
-
 import csv
 import json
 import math
@@ -31,16 +30,14 @@ app.add_middleware(
 )
 
 def parse_utc(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed=datetime.fromisoformat(value.replace("Z", "+00:00"))
 
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-
+        parsed=parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
 
-
 def require_file(filename: str) -> Path:
-    path = DATA_DIR / filename
+    path=DATA_DIR/filename
 
     if not path.exists():
         raise HTTPException(
@@ -50,36 +47,31 @@ def require_file(filename: str) -> Path:
                 "Run the data-fetching and evaluation scripts first."
             ),
         )
-
     return path
 
-
 def read_json(filename: str) -> list | dict:
-    path = require_file(filename)
+    path=require_file(filename)
 
-    with path.open("r", encoding="utf-8") as file:
+    with path.open("r",encoding="utf-8") as file:
         return json.load(file)
 
-
 def read_evaluation() -> list[dict]:
-    path = require_file("evaluation.csv")
+    path=require_file("evaluation.csv")
 
-    with path.open("r", newline="", encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
+    with path.open("r",newline="",encoding="utf-8") as file:
+        rows=list(csv.DictReader(file))
 
-    numeric_fields = [
+    numeric_fields=[
         "forecast_mw",
         "actual_mw",
         "error_mw",
-        "absolute_error_mw",
+        "absolute_error_mw"
     ]
 
     for row in rows:
         for field in numeric_fields:
-            row[field] = float(row[field])
-
+            row[field]=float(row[field])
     return rows
-
 
 def calculate_metrics(rows: list[dict]) -> dict:
     if not rows:
@@ -449,8 +441,6 @@ def analysis(
             "decision_date": decision_date.isoformat(),
             "decision_cutoff": cutoff.isoformat().replace("+00:00", "Z"),
             "delivery_date": delivery_start.date().isoformat(),
-            # Compatibility field: this is an hourly index (1–24),
-            # not an Elexon half-hourly settlement-period number.
             "settlement_period": delivery_start.hour + 1,
             "period_label": (
                 f"{delivery_start:%H:%M}–"
